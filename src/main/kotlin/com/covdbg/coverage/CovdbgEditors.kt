@@ -1,6 +1,6 @@
 package com.covdbg.coverage
 
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
@@ -20,7 +20,9 @@ object CovdbgEditors {
 
     fun open(project: Project, file: VirtualFile?): Boolean {
         if (file == null || project.isDisposed) return false
-        FileEditorManager.getInstance(project).openFile(file, true)
+        // Navigating rather than FileEditorManager.openFile/openEditor: 2026.3 deprecates every
+        // synchronous opener there, and its replacements do not exist in 2025.3.
+        OpenFileDescriptor(project, file).navigate(true)
         return true
     }
 }

@@ -63,6 +63,10 @@ intellijPlatform {
         }
 
         changeNotes = """
+            <h3>1.3.0</h3>
+            <ul>
+              <li>Supports CLion 2026.3. The plugin now runs on CLion 2025.3 through 2026.3.</li>
+            </ul>
             <h3>1.2.0</h3>
             <ul>
               <li>Reads coverage recorded with covdbg 1.5.1, whose database (schema version 9) keeps
@@ -163,7 +167,7 @@ intellijPlatform {
 // against the newest platform both defeats the point of the range (an API added in 2026.x would
 // compile silently and then fail on 2025.3) and does not work, because the 2026.2 platform classes
 // carry Kotlin 2.4 metadata that the Kotlin version here cannot read. Running the artifact in the
-// newer IDE is also the more faithful test: it is exactly what a user on 2026.2 installs.
+// newer IDE is also the more faithful test: it is exactly what a user on that release installs.
 intellijPlatformTesting {
     runIde {
         register("runIdeNewest") {

@@ -17,7 +17,7 @@ covdbg records it as the sum of its blocks' hits.
 
 | | |
 | --- | --- |
-| CLion | 2025.3 through 2026.2 |
+| CLion | 2025.3 through 2026.3 |
 | Platform | Windows only |
 | Toolchain | MSVC (Visual Studio). WSL, MinGW and Cygwin profiles are not supported and the covdbg executor hides itself for them |
 | covdbg | **1.3.0 or newer**, installed separately — this plugin drives `covdbg.exe`, it does not bundle it. Found on `PATH` automatically |
@@ -216,7 +216,7 @@ plugin's main jar; in **2026.2 they moved into the content module `intellij.cmak
 `visibility="internal"` and absent from the plugin's classpath**. So a typed
 `CMakeAppRunConfiguration` cast compiles, passes `verifyPlugin` as *Compatible*, and then throws
 `NoClassDefFoundError` on 2026.2. Reflecting on the instance never names the class, so it works on
-both; the signatures were checked identical in 253 and 262. Avoid
+every supported build; the signatures were checked identical in 253, 262 and 263. Avoid
 `CMakeAppRunConfiguration.getType()` (covariant override removed in 262).
 
 `untilBuild` is bounded rather than open, so a platform that has not been looked at is refused

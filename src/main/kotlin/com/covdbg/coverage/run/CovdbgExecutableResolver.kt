@@ -109,11 +109,17 @@ object CovdbgExecutableResolver {
     }
 
     /**
-     * The platform's PATH search rather than our own: it honours PATHEXT and the environment the IDE
-     * was actually launched with, which the JVM's own PATH does not always match.
+     * PATH as the IDE was actually launched with, which the JVM's own PATH does not always match.
+     *
+     * The platform's finders are deprecated in 2026.3 (`findInPath(String)` is scheduled for removal),
+     * and their replacement (`findFirst`) does not exist in 2025.3, so the directories are walked
+     * here. The executable name carries its extension, so PATHEXT plays no part.
      */
-    private fun findOnSystemPath(): String? =
-        PathEnvironmentVariableUtil.findInPath(EXECUTABLE_NAME)?.takeIf { it.isFile }?.path
+    private fun findOnSystemPath(): String? {
+        val path = PathEnvironmentVariableUtil.getPathVariableValue() ?: return null
+        return PathEnvironmentVariableUtil.getPathDirs(path)
+            .firstNotNullOfOrNull { dir -> File(dir, EXECUTABLE_NAME).takeIf { it.isFile }?.path }
+    }
 
     private class Entry(val resolved: ResolvedCovdbg?, val at: Long)
 
