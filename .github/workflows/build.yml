@@ -115,12 +115,15 @@ jobs:
   # The Marketplace accepts only updates from here: the plugin's first version has to be uploaded by
   # hand at https://plugins.jetbrains.com/plugin/add, so this job cannot publish it. The signed zip
   # is uploaded as the run's covdbg-clion-<version>-signed artifact before publishing, so it is there
-  # for that manual upload even when publishing fails.
+  # for that manual upload even when publishing fails. After publishing, the signed zip is attached to
+  # the GitHub release as well.
   publish:
     name: Publish to Marketplace
     needs: [version, build, verify]
     if: github.event_name == 'release'
     runs-on: windows-latest
+    permissions:
+      contents: write
     environment: marketplace
     env:
       CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
@@ -152,32 +155,13 @@ jobs:
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
 
-  # Keeps a stable release's signed plugin zip in the Nextcloud release archive, at
-  # Liasoft Team/Projekte/covdbg-clion/Releases/<version>/ (liasoft/actions nextcloud-archive-release),
-  # with SHA256SUMS, read back after the upload. Beta releases (v1.1.0-beta.1) are not kept there. A job
-  # of its own after publishing, so that re-running it alone never publishes again.
-  nextcloud-archive:
-    name: Archive in Nextcloud
-    needs: [version, publish]
-    if: ${{ github.event_name == 'release' && !github.event.release.prerelease && !contains(needs.version.outputs.semVer, '-') }}
-    # One archive at a time, never cancelled half way.
-    concurrency:
-      group: nextcloud-archive-covdbg-clion
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Download signed plugin
-        uses: actions/download-artifact@v7
-        with:
-          name: covdbg-clion-${{ needs.version.outputs.semVer }}-signed
-          path: ${{ runner.temp }}/covdbg-clion
-
-      - name: Archive signed plugin ${{ needs.version.outputs.semVer }}
-        uses: liasoft/actions/nextcloud-archive-release@a258a8db6b9ead1ac33276dc63c458f555bce247
+      - name: Attach signed plugin to the release
+        shell: pwsh
         env:
-          NEXTCLOUD_RELEASE_ARCHIVE_TOKEN: ${{ secrets.NEXTCLOUD_RELEASE_ARCHIVE_TOKEN }}
-        with:
-          product: covdbg-clion
-          version: ${{ needs.version.outputs.semVer }}
-          path: ${{ runner.temp }}/covdbg-clion
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $zip = @(Get-ChildItem build/distributions/*-signed.zip)
+          if ($zip.Count -ne 1) { throw "Expected one signed zip, found $($zip.Count)." }
+          gh release upload $env:TAG $zip[0].FullName --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed." }

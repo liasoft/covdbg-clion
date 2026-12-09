@@ -149,9 +149,7 @@ each run as the `covdbg-clion-<version>` artifact. Publishing a GitHub release a
 using the repository's `marketplace` environment; it is skipped on ordinary pushes and pull requests.
 The job can only publish updates: the plugin's first version must be uploaded by hand, and the signed
 zip is attached to the run for that. The comment above the job lists the required environment secrets.
-After publishing, the `Archive in Nextcloud` job keeps the signed zip of a stable release (not a
-beta) in Nextcloud under `Liasoft Team/Projekte/covdbg-clion/Releases/<version>/`, with a
-`SHA256SUMS`. If only that job fails, re-run it alone.
+After publishing, the job attaches the signed zip to the GitHub release.
 
 ### Troubleshooting the build
 
