@@ -247,7 +247,8 @@ reflected members still exist in the new platform's jars, then run the real thin
 # in each, on a project with two CMake profiles (Debug and Release):
 #   1. "Run 'target' with Covdbg" under Debug  -> the Debug binary is launched, coverage loads
 #   2. switch to Release and run again         -> the *Release* binary is launched
-#   3. run a single Google Test                -> the command line carries --gtest_filter=
+#   3. run a single Google Test                -> only that test runs (CLion passes the filter
+#                                                 itself, not as --gtest_filter= on the command line)
 #   4. delete the build directory and run      -> an explicit error, not a stale path
 ```
 
