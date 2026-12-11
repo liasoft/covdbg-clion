@@ -28,12 +28,15 @@ jobs:
           # GitVersion needs the full history and tags.
           fetch-depth: 0
 
-      - uses: gittools/actions/gitversion/setup@v4
+      - uses: gittools/actions/gitversion/setup@v5
         with:
-          versionSpec: "6.x"
+          versionSpec: "7.x"
 
       - id: gitversion
-        uses: gittools/actions/gitversion/execute@v4
+        uses: gittools/actions/gitversion/execute@v5
+        env:
+          # GitVersion 7 samples CLI usage telemetry unless told not to.
+          GITVERSION_TELEMETRY_OPTOUT: "1"
 
   build:
     name: Build and test

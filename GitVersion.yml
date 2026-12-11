@@ -10,5 +10,6 @@
 # stated in the README's Requirements and in the change notes.
 workflow: GitFlow/v1
 
-# No release has been tagged yet; the first is 1.0.0.
-next-version: 1.0.0
+calculation:
+  # No release has been tagged yet; the first is 1.0.0.
+  next-version: 1.0.0
